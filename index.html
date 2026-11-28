@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visora — AI Visibility Analytics for Brands</title>
+<meta name="description" content="Visora tracks how ChatGPT, Perplexity, Gemini and Google AI Overviews talk about your brand — visibility scores, prompt tracking, competitor share of voice and client-ready reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#ffffff; --ink:#0f1222; --muted:#5b6178; --faint:#8a90a8;
+  --line:#e4e7f0; --line-2:#eef0f7;
+  --vio:#6d28d9; --vio-2:#7c3aed; --vio-soft:#f1eafd; --grad:linear-gradient(120deg,#6d28d9,#4f46e5 55%,#0ea5e9);
+  --green:#0e9f6e; --green-soft:#e5f6ef; --amber:#d97706; --amber-soft:#fdf1e0; --red:#dc2626; --red-soft:#fdeaea;
+  --side:#12142b; --side-2:#1a1d3a; --side-ink:#c6c9e0; --side-mut:#7d82a3;
+  --r:16px; --r-s:11px; --sh:0 18px 44px rgba(18,20,43,.10); --sh-s:0 6px 18px rgba(18,20,43,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:'Sora',sans-serif;line-height:1.16;color:var(--ink)}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.view{display:none}.view.on{display:block}
+
+/* ---------- buttons / chips ---------- */
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid transparent;transition:transform .15s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-vio{background:var(--vio);color:#fff}.btn-vio:hover{background:var(--vio-2);box-shadow:0 12px 26px rgba(109,40,217,.32)}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{box-shadow:0 12px 26px rgba(15,18,34,.25)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}.btn-ghost:hover{border-color:var(--vio);color:var(--vio)}
+.btn-sm{padding:9px 18px;font-size:13.5px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.g{background:var(--green-soft);color:var(--green)}.pill.a{background:var(--amber-soft);color:var(--amber)}.pill.r{background:var(--red-soft);color:var(--red)}.pill.v{background:var(--vio-soft);color:var(--vio)}
+
+/* ---------- landing nav ---------- */
+.lnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
+.lnav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Sora';font-weight:800;font-size:21px;color:var(--ink);text-decoration:none}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;flex:none}
+.lnav .links{display:flex;gap:28px;align-items:center}
+.lnav .links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+.lnav .links a:hover{color:var(--vio)}
+@media(max-width:820px){.lnav .links a{display:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:74px 0 30px;text-align:center;background:radial-gradient(900px 480px at 50% -120px,#e9e4fd 0%,transparent 60%)}
+.hero .eyebrow{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--vio)}
+.hero h1{font-size:clamp(38px,5.6vw,62px);font-weight:800;letter-spacing:-.01em;max-width:16em;margin:22px auto 0}
+.hero h1 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{color:var(--muted);font-size:18.5px;max-width:44em;margin:20px auto 0}
+.hero-cta{display:flex;gap:14px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.hero .engines{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+
+/* dashboard preview (hero visual) */
+.preview{max-width:980px;margin:52px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);overflow:hidden;text-align:left}
+.preview .pv-bar{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line-2);background:#fbfbfe}
+.dot{width:11px;height:11px;border-radius:50%}
+.pv-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:20px}
+.pv-card{border:1px solid var(--line-2);border-radius:14px;padding:16px}
+.pv-card .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.pv-card .v{font-family:'Sora';font-size:32px;font-weight:800;margin-top:4px}
+.pv-wide{grid-column:1/-1}
+@media(max-width:760px){.pv-body{grid-template-columns:1fr}}
+
+/* ---------- sections ---------- */
+section.block{padding:84px 0}
+.sec-head{max-width:720px;margin:0 auto 46px;text-align:center}
+.sec-head .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--vio);margin-bottom:12px}
+.sec-head h2{font-size:clamp(29px,3.8vw,42px);font-weight:800}
+.sec-head p{color:var(--muted);margin-top:14px;font-size:17px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px 26px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.feat:hover{transform:translateY(-5px);box-shadow:var(--sh-s);border-color:#d9ccfa}
+.feat .ic{width:46px;height:46px;border-radius:13px;background:var(--vio-soft);display:grid;place-items:center;margin-bottom:16px}
+.feat h3{font-size:18px;margin-bottom:8px}
+.feat p{color:var(--muted);font-size:15px}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.feat-grid{grid-template-columns:1fr}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px 26px}
+.step .n{font-family:'Sora';font-size:15px;font-weight:800;color:#fff;background:var(--grad);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+/* pricing */
+.toggle{display:inline-flex;background:#eceef6;border-radius:999px;padding:4px;gap:4px}
+.toggle button{border:0;background:transparent;padding:8px 20px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
+.toggle button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-s)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;margin-top:40px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px 28px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--vio);box-shadow:var(--sh);position:relative}
+.plan .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--vio);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:4px 14px;border-radius:999px;text-transform:uppercase}
+.plan h3{font-size:19px}
+.plan .amt{font-family:'Sora';font-size:44px;font-weight:800;margin:14px 0 2px}
+.plan .amt span{font-size:15px;color:var(--muted);font-family:'Inter';font-weight:600}
+.plan .per{color:var(--muted);font-size:14px;margin-bottom:20px}
+.plan ul{list-style:none;margin:0 0 26px;display:grid;gap:10px;color:var(--muted);font-size:14.5px}
+.plan ul li{display:flex;gap:9px}
+.plan ul li svg{flex:none;margin-top:3px}
+.plan .btn{margin-top:auto;justify-content:center}
+@media(max-width:900px){.price-grid{grid-template-columns:1fr}}
+.faq-list{max-width:780px;margin:0 auto;display:grid;gap:12px}
+.faq{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.faq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:none;border:0;padding:18px 22px;font-size:15.5px;font-weight:700;color:var(--ink)}
+.faq .a{display:none;padding:0 22px 19px;color:var(--muted);font-size:15px}
+.faq.open .a{display:block}
+.faq .arr{color:var(--vio);transition:transform .2s;flex:none}
+.faq.open .arr{transform:rotate(180deg)}
+.cta-band{background:var(--side);border-radius:26px;padding:56px 40px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.cta-band h2{color:#fff;font-size:clamp(26px,3.4vw,38px)}
+.cta-band p{color:var(--side-ink);max-width:36em;margin:14px auto 28px}
+footer.lfoot{padding:44px 0 54px;color:var(--muted);font-size:14px}
+footer.lfoot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px}
+
+/* ---------- auth ---------- */
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:30px 18px;background:radial-gradient(800px 420px at 50% -100px,#e9e4fd 0%,transparent 60%)}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);max-width:430px;width:100%;padding:38px 36px}
+.auth-card h2{font-size:25px;margin:16px 0 6px}
+.auth-card .sub{color:var(--muted);font-size:14.5px;margin-bottom:24px}
+.f-group{margin-bottom:16px}
+.f-group label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
+.f-group input,.f-group select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-s);font-size:15px;background:#fbfbfe;color:var(--ink)}
+.f-group input:focus,.f-group select:focus{outline:2px solid var(--vio-soft);border-color:var(--vio)}
+.form-err{display:none;background:var(--red-soft);color:var(--red);border-radius:var(--r-s);padding:11px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+.auth-card .alt{margin-top:20px;text-align:center;color:var(--muted);font-size:14px}
+.auth-card .alt a{color:var(--vio);font-weight:700;text-decoration:none}
+.demo-note{background:var(--vio-soft);border-radius:var(--r-s);padding:11px 14px;font-size:13.5px;color:var(--vio);font-weight:600;margin-bottom:20px}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:var(--side);color:var(--side-ink);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.sidebar .logo{color:#fff;margin:2px 8px 20px}
+.brand-box{background:var(--side-2);border-radius:13px;padding:13px 14px;margin:0 2px 16px}
+.brand-box .b-name{font-weight:800;color:#fff;font-size:15px}
+.brand-box .b-dom{font-size:12.5px;color:var(--side-mut)}
+.snav{display:grid;gap:3px}
+.snav button{display:flex;align-items:center;gap:11px;background:none;border:0;color:var(--side-ink);font-size:14.5px;font-weight:600;padding:10px 12px;border-radius:10px;text-align:left;width:100%}
+.snav button:hover{background:var(--side-2)}
+.snav button.on{background:var(--vio);color:#fff}
+.snav button svg{flex:none}
+.side-foot{margin-top:auto;border-top:1px solid var(--side-2);padding-top:14px}
+.user-chip{display:flex;gap:11px;align-items:center;padding:4px 8px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.user-chip .u-name{color:#fff;font-weight:700;font-size:14px;line-height:1.25}
+.user-chip .u-mail{font-size:12px;color:var(--side-mut)}
+.main{padding:28px 30px 60px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.topbar h2{font-size:26px}
+.topbar .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.page{display:none}.page.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.kpi .k{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-family:'Sora';font-size:33px;font-weight:800;margin-top:5px}
+.kpi .d{font-size:13px;font-weight:700;margin-top:3px}
+@media(max-width:1080px){.kpis{grid-template-columns:1fr 1fr}}
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:1080px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{font-size:16.5px;margin-bottom:4px}
+.card .csub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:9px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.eng-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.eng-row:last-child{border-bottom:0}
+.eng-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:'Sora';font-weight:800;font-size:14px;color:#fff;flex:none}
+.bar{height:8px;background:var(--line-2);border-radius:99px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.meter{height:9px;background:var(--line-2);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--vio);border-radius:99px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,11,26,.55);z-index:90;place-items:center;padding:18px}
+.modal-bg.open{display:grid}
+.modal{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:30px;max-height:88vh;overflow:auto;box-shadow:var(--sh)}
+.modal h3{font-size:20px;margin-bottom:6px}
+.modal .msub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:all .3s;z-index:120;box-shadow:var(--sh)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.main{padding:20px 16px 50px}}
+</style>
+</head>
+<body>
+
+<!-- ==================== LANDING ==================== -->
+<div class="view on" id="view-landing">
+  <nav class="lnav"><div class="wrap">
+    <a class="logo" href="#"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>Visora</a>
+    <div class="links">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      <button class="btn btn-ghost btn-sm" data-go="auth">Log in</button>
+      <button class="btn btn-vio btn-sm" data-go="auth">Start free</button>
+    </div>
+  </div></nav>
+
+  <header class="hero"><div class="wrap">
+    <span class="eyebrow">AI Visibility Analytics</span>
+    <h1>See how AI talks about <span class="grad-text">your brand</span></h1>
+    <p class="lede">Your customers now ask ChatGPT, Perplexity and Gemini before they Google. Visora tracks the prompts that matter in your market, scores how visible your brand is in AI answers, and shows exactly which answers you are winning — and which your competitors are.</p>
+    <div class="hero-cta">
+      <button class="btn btn-vio" data-go="auth">Start tracking free</button>
+      <button class="btn btn-ghost" data-go="app">View live demo</button>
+    </div>
+    <div class="engines">
+      <span class="chip">ChatGPT</span><span class="chip">Perplexity</span><span class="chip">Google Gemini</span><span class="chip">Google AI Overviews</span><span class="chip">Microsoft Copilot</span>
+    </div>
+
+    <div class="preview" aria-label="Product preview">
+      <div class="pv-bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span style="margin-left:10px;color:var(--faint);font-size:13px;font-weight:600">app.visora.io/overview</span></div>
+      <div class="pv-body">
+        <div class="pv-card"><div class="k">AI Visibility Score</div><div class="v" id="pvScore">–</div><div class="pill g" id="pvDelta">–</div></div>
+        <div class="pv-card"><div class="k">Brand mentions (30d)</div><div class="v" id="pvMentions">–</div><div style="color:var(--muted);font-size:13px">across tracked prompts</div></div>
+        <div class="pv-card"><div class="k">Share of voice</div><div class="v" id="pvSov">–</div><div style="color:var(--muted);font-size:13px">vs 3 competitors</div></div>
+        <div class="pv-card pv-wide"><div class="k" style="margin-bottom:10px">Visibility by engine</div><div id="pvEngines"></div></div>
+      </div>
+    </div>
+  </div></header>
+
+  <section class="block" id="features"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Features</p><h2>Everything you need to win AI answers</h2><p>Not another SEO dashboard. Visora is built for the answers AI gives today — measured prompt by prompt, engine by engine.</p></div>
+    <div class="feat-grid">
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg></div><h3>Visibility score</h3><p>One number per engine and overall, weighted by where your brand appears in the answer — first mention counts most.</p></article>
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Prompt tracking</h3><p>Track the exact questions your buyers ask AI. See mention, position and sentiment for every prompt, on every engine.</p></article>
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><path d="M8 21v-6M16 21V9M3 21h18M12 21v-9"/></svg></div><h3>Competitor share of voice</h3><p>Know who AI recommends instead of you, on which prompts, and how the gap moves week to week.</p></article>
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg></div><h3>Client-ready reports</h3><p>Generate a clean report in one click — score, trend, wins and losses — ready to send to a client or your boss.</p></article>
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></div><h3>Simple billing</h3><p>Plans that scale with the number of prompts you track. Upgrade, downgrade or cancel any time — no sales call.</p></article>
+      <article class="feat"><div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Workspaces &amp; team</h3><p>Agencies run multiple brands in separate workspaces and invite the team with role-based access.</p></article>
+    </div>
+  </div></section>
+
+  <section class="block" id="how" style="background:#fff;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">How it works</p><h2>From sign-up to your first report in minutes</h2></div>
+    <div class="steps">
+      <article class="step"><div class="n">1</div><h3>Add your brand &amp; prompts</h3><p>Tell Visora your brand, your market and the questions buyers ask. We suggest prompts from your category to get you started.</p></article>
+      <article class="step"><div class="n">2</div><h3>We ask the AI engines daily</h3><p>Visora runs your prompts on ChatGPT, Perplexity, Gemini and AI Overviews and records every mention, position and citation.</p></article>
+      <article class="step"><div class="n">3</div><h3>You see where you stand</h3><p>Scores, trends and competitor gaps update daily — and one click turns them into a report your clients understand.</p></article>
+    </div>
+  </div></section>
+
+  <section class="block" id="pricing"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Pricing</p><h2>Start free. Scale when AI starts sending you customers.</h2>
+      <div style="margin-top:22px"><span class="toggle" id="billToggle"><button class="on" data-period="monthly">Monthly</button><button data-period="yearly">Yearly · 2 months free</button></span></div>
+    </div>
+    <div class="price-grid" id="priceGrid"></div>
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:22px">Prices in USD. This demo uses fictional plans — no real payment is taken anywhere on this page.</p>
+  </div></section>
+
+  <section class="block" id="faq" style="background:#fff;border-top:1px solid var(--line-2)"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow">FAQ</p><h2>Questions, answered</h2></div>
+    <div class="faq-list">
+      <div class="faq"><button type="button">Which AI engines do you track?<span class="arr">▾</span></button><div class="a">ChatGPT, Perplexity, Google Gemini, Google AI Overviews and Microsoft Copilot. Every plan tracks all five — we never charge per engine.</div></div>
+      <div class="faq"><button type="button">How is the visibility score calculated?<span class="arr">▾</span></button><div class="a">For each tracked prompt we record whether your brand is mentioned and where. A first-position mention scores 100, second 80, third 60, fourth 40, fifth 20, and no mention 0. Your score is the average across prompts, per engine and overall.</div></div>
+      <div class="faq"><button type="button">Can I track competitors too?<span class="arr">▾</span></button><div class="a">Yes — every plan includes competitor tracking and share-of-voice reporting, so you can see exactly which prompts your competitors are winning.</div></div>
+      <div class="faq"><button type="button">Is this a real product?<span class="arr">▾</span></button><div class="a">Visora is a working concept demo built to show a complete SaaS product — landing page, sign-up, dashboard, reports and billing flows — with realistic sample data. No real accounts are created and no payments are taken.</div></div>
+    </div>
+    <div class="cta-band" style="margin-top:64px"><h2>Find out what AI says about you</h2><p>Set up your brand in minutes and see your first visibility report today.</p><button class="btn btn-vio" data-go="auth">Start tracking free</button></div>
+  </div></section>
+
+  <footer class="lfoot"><div class="wrap">
+    <span>© 2026 Visora (concept demo). Built by Hafeez Shoukat as a portfolio project, modelled on real SaaS demand on Upwork.</span>
+    <span>Sample data only · No real payments</span>
+  </div></footer>
+</div>
+
+<!-- ==================== AUTH ==================== -->
+<div class="view" id="view-auth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <a class="logo" href="#" data-go="landing"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>Visora</a>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSub">Log in to your visibility dashboard.</p>
+      <div class="demo-note">Demo login — any email and password works. No real account is created.</div>
+      <div class="form-err" id="authErr"></div>
+      <form id="authForm" novalidate>
+        <div class="f-group" id="nameGroup" style="display:none"><label for="aName">Your name</label><input id="aName" type="text" placeholder="Alex Morgan" autocomplete="name"></div>
+        <div class="f-group"><label for="aEmail">Work email</label><input id="aEmail" type="email" placeholder="you@company.com" autocomplete="email"></div>
+        <div class="f-group"><label for="aPass">Password</label><input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="btn btn-vio" type="submit" style="width:100%;justify-content:center" id="authBtn">Log in</button>
+      </form>
+      <button class="btn btn-ghost" id="demoBtn" style="width:100%;justify-content:center;margin-top:12px">Continue with the demo account</button>
+      <p class="alt" id="authAlt">New to Visora? <a href="#" id="authSwitch">Create an account</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div class="view" id="view-app">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="logo" href="#" data-go="landing"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>Visora</a>
+      <div class="brand-box"><div class="b-name" id="sbBrand">Bluepeak Outdoor Gear</div><div class="b-dom" id="sbDomain">bluepeakgear.com</div></div>
+      <nav class="snav" id="snav">
+        <button data-page="overview" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+        <button data-page="prompts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Prompts</button>
+        <button data-page="competitors"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21v-6M16 21V9M3 21h18M12 21v-9"/></svg>Competitors</button>
+        <button data-page="reports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Reports</button>
+        <button data-page="billing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>Billing</button>
+        <button data-page="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+      </nav>
+      <div class="side-foot">
+        <div class="user-chip"><span class="avatar" id="sbAvatar">A</span><span><span class="u-name" id="sbUserName">Alex Morgan</span><br><span class="u-mail" id="sbUserMail">alex@bluepeakgear.com</span></span></div>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%;justify-content:center;margin-top:12px;background:transparent;color:var(--side-ink);border-color:var(--side-2)">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- OVERVIEW -->
+      <section class="page on" id="page-overview">
+        <div class="topbar"><div><h2>Overview</h2><p class="sub">How AI engines talked about <b id="ovBrand">Bluepeak Outdoor Gear</b> in the last 30 days.</p></div><button class="btn btn-vio btn-sm" id="ovReportBtn">Generate report</button></div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">AI Visibility Score</div><div class="v" id="kScore">–</div><div class="d" id="kScoreDelta">–</div></div>
+          <div class="kpi"><div class="k">Brand mentions</div><div class="v" id="kMentions">–</div><div class="d" style="color:var(--muted)" id="kMentionsSub">–</div></div>
+          <div class="kpi"><div class="k">Share of voice</div><div class="v" id="kSov">–</div><div class="d" style="color:var(--muted)">vs 3 competitors</div></div>
+          <div class="kpi"><div class="k">Prompts tracked</div><div class="v" id="kPrompts">–</div><div class="d" style="color:var(--muted)" id="kPromptsSub">–</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>Visibility trend</h3><p class="csub">Overall score, last 30 days</p><div id="trendChart"></div></div>
+          <div class="card"><h3>By engine</h3><p class="csub">Score per AI engine</p><div id="engList"></div></div>
+        </div>
+        <div class="card"><h3>Top prompts</h3><p class="csub">Your strongest questions across all engines</p>
+          <table><thead><tr><th>Prompt</th><th>Category</th><th>Mentions</th><th>Avg position</th><th>Score</th></tr></thead><tbody id="topPrompts"></tbody></table>
+        </div>
+      </section>
+
+      <!-- PROMPTS -->
+      <section class="page" id="page-prompts">
+        <div class="topbar"><div><h2>Prompts</h2><p class="sub" id="promptUsage">–</p></div></div>
+        <div class="card" style="margin-bottom:18px"><h3>Track a new prompt</h3><p class="csub">We will run it on all engines starting with tonight's crawl.</p>
+          <form id="npForm" style="display:grid;grid-template-columns:1fr 200px auto;gap:12px" novalidate>
+            <div class="f-group" style="margin:0"><input id="npText" type="text" placeholder="e.g. best waterproof hiking boots for wide feet"></div>
+            <div class="f-group" style="margin:0"><select id="npCategory"><option>Product</option><option>Comparison</option><option>Advice</option><option>Brand</option></select></div>
+            <button class="btn btn-vio" type="submit">Add prompt</button>
+          </form>
+          <div class="form-err" id="npErr" style="margin-top:14px"></div>
+        </div>
+        <div class="card"><table><thead><tr><th>Prompt</th><th>Category</th><th>ChatGPT</th><th>Perplexity</th><th>Gemini</th><th>AI Overviews</th><th>Score</th><th></th></tr></thead><tbody id="promptTable"></tbody></table></div>
+      </section>
+
+      <!-- COMPETITORS -->
+      <section class="page" id="page-competitors">
+        <div class="topbar"><div><h2>Competitors</h2><p class="sub">Who AI recommends in your market — and where they beat you.</p></div></div>
+        <div class="card" style="margin-bottom:18px"><table><thead><tr><th>Brand</th><th>ChatGPT</th><th>Perplexity</th><th>Gemini</th><th>AI Overviews</th><th>Overall</th><th style="width:26%">Share of voice</th></tr></thead><tbody id="compTable"></tbody></table></div>
+        <div class="card"><h3>Prompts your competitors are winning</h3><p class="csub">Questions where a competitor is mentioned and your brand is not (on at least 2 engines)</p><table><thead><tr><th>Prompt</th><th>Who wins it</th><th>Engines</th></tr></thead><tbody id="compGaps"></tbody></table></div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page" id="page-reports">
+        <div class="topbar"><div><h2>Reports</h2><p class="sub">Client-ready summaries of your AI visibility.</p></div><button class="btn btn-vio btn-sm" id="genReportBtn">Generate report</button></div>
+        <div id="reportList" style="display:grid;gap:14px"></div>
+      </section>
+
+      <!-- BILLING -->
+      <section class="page" id="page-billing">
+        <div class="topbar"><div><h2>Billing</h2><p class="sub">Plan, usage and invoices — powered by a Stripe-style checkout (demo).</p></div></div>
+        <div class="grid-2">
+          <div class="card"><h3>Current plan</h3><p class="csub" id="curPlanLine">–</p>
+            <div style="display:grid;gap:16px">
+              <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Prompts tracked</span><span id="usePromptsTxt">–</span></div><div class="meter" style="margin-top:7px"><i id="usePromptsBar" style="width:0%"></i></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Reports this month</span><span id="useReportsTxt">–</span></div><div class="meter" style="margin-top:7px"><i id="useReportsBar" style="width:0%"></i></div></div>
+            </div>
+          </div>
+          <div class="card"><h3>Payment method</h3><p class="csub">Demo card on file</p>
+            <div style="display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:13px;padding:16px"><span class="eng-ic" style="background:var(--ink)">VISA</span><span><b>Visa ending in 4242</b><br><span style="color:var(--muted);font-size:13.5px">Expires 12 / 2028</span></span></div>
+            <p style="color:var(--muted);font-size:13.5px;margin-top:14px">This is a fictional demo card. No real payment is ever taken.</p>
+          </div>
+        </div>
+        <h3 class="disp" style="font-size:19px;margin:8px 0 14px">Change plan</h3>
+        <div class="price-grid" id="billPlans" style="margin-top:0"></div>
+        <div class="card" style="margin-top:18px"><h3>Invoices</h3><p class="csub">Your billing history</p><table><thead><tr><th>Invoice</th><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody id="invTable"></tbody></table></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="topbar"><div><h2>Settings</h2><p class="sub">Brand profile and workspace.</p></div></div>
+        <div class="grid-2">
+          <div class="card"><h3>Brand profile</h3><p class="csub">This is the brand Visora tracks across AI engines.</p>
+            <form id="brandForm" novalidate>
+              <div class="f-group"><label for="setBrand">Brand name</label><input id="setBrand" type="text"></div>
+              <div class="f-group"><label for="setDomain">Website</label><input id="setDomain" type="text"></div>
+              <div class="f-group"><label for="setIndustry">Industry</label><select id="setIndustry"><option>Outdoor &amp; Sporting Goods</option><option>Beauty &amp; Skincare</option><option>Food &amp; Beverage</option><option>Home &amp; Living</option><option>Software</option><option>Other</option></select></div>
+              <button class="btn btn-vio btn-sm" type="submit">Save changes</button>
+            </form>
+          </div>
+          <div class="card"><h3>Team</h3><p class="csub">People with access to this workspace</p>
+            <div style="display:grid;gap:13px">
+              <div class="user-chip" style="padding:0"><span class="avatar">A</span><span><span class="u-name" style="color:var(--ink)" id="tmName">Alex Morgan</span><br><span style="font-size:12.5px;color:var(--muted)">Owner</span></span></div>
+              <div class="user-chip" style="padding:0"><span class="avatar" style="background:#0ea5e9">S</span><span><span class="u-name" style="color:var(--ink)">Sara Iqbal</span><br><span style="font-size:12.5px;color:var(--muted)">Editor — content</span></span></div>
+              <div class="user-chip" style="padding:0"><span class="avatar" style="background:#0e9f6e">D</span><span><span class="u-name" style="color:var(--ink)">Dan Whitfield</span><br><span style="font-size:12.5px;color:var(--muted)">Viewer — reports only</span></span></div>
+            </div>
+            <div style="border-top:1px solid var(--line-2);margin-top:20px;padding-top:18px"><h3 style="margin-bottom:6px">Demo data</h3><p class="csub">Restore the original sample dataset (prompts, plan and reports).</p><button class="btn btn-ghost btn-sm" id="resetBtn">Reset demo data</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODALS / TOAST ==================== -->
+<div class="modal-bg" id="ckModal"><div class="modal">
+  <h3 id="ckTitle">Upgrade plan</h3><p class="msub" id="ckSub">Demo checkout — no real payment is taken.</p>
+  <div id="ckFormWrap">
+    <div style="display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:13px;padding:15px 17px;margin-bottom:18px"><span style="font-weight:700" id="ckPlanName">Growth</span><span style="font-family:'Sora';font-weight:800" id="ckPlanPrice">$79</span></div>
+    <div class="form-err" id="ckErr"></div>
+    <form id="ckForm" novalidate>
+      <div class="f-group"><label for="ckCard">Card number</label><input id="ckCard" type="text" inputmode="numeric" placeholder="4242 4242 4242 4242"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f-group"><label for="ckExp">Expiry</label><input id="ckExp" type="text" placeholder="12 / 28"></div>
+        <div class="f-group"><label for="ckCvc">CVC</label><input id="ckCvc" type="text" inputmode="numeric" placeholder="123"></div>
+      </div>
+      <button class="btn btn-vio" type="submit" style="width:100%;justify-content:center" id="ckPayBtn">Pay now</button>
+      <button class="btn btn-ghost" type="button" id="ckCancel" style="width:100%;justify-content:center;margin-top:10px">Cancel</button>
+    </form>
+  </div>
+  <div id="ckDone" style="display:none;text-align:center;padding:10px 0 4px">
+    <div style="width:62px;height:62px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;margin:0 auto 16px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0e9f6e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h3>Plan updated</h3><p class="msub" id="ckDoneTxt">You are now on the Growth plan.</p>
+    <button class="btn btn-dark" id="ckClose" style="justify-content:center">Back to billing</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="rpModal"><div class="modal" style="max-width:640px">
+  <h3 id="rpTitle">Visibility report</h3><p class="msub" id="rpSub">–</p>
+  <div id="rpBody"></div>
+  <button class="btn btn-dark" id="rpClose" style="justify-content:center;margin-top:20px">Close</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= data ================= */
+var ENGINES=[
+  {id:'chatgpt',name:'ChatGPT',color:'#10a37f',letter:'C'},
+  {id:'perplexity',name:'Perplexity',color:'#20808d',letter:'P'},
+  {id:'gemini',name:'Gemini',color:'#4f46e5',letter:'G'},
+  {id:'aio',name:'AI Overviews',color:'#0ea5e9',letter:'A'}
+];
+var POS_SCORE={1:100,2:80,3:60,4:40,5:20};
+var COMPETITORS=[
+  {name:'TrailForge',domain:'trailforge.com',threshold:0.30},
+  {name:'Summit Supply Co.',domain:'summitsupply.co',threshold:0.42},
+  {name:'Wildroute',domain:'wildroute.com',threshold:0.50}
+];
+var PLANS=[
+  {id:'starter',name:'Starter',monthly:29,yearly:290,prompts:10,reports:2,feats:['10 tracked prompts','All 5 AI engines','1 competitor tracked','2 reports / month','Email support']},
+  {id:'growth',name:'Growth',monthly:79,yearly:790,prompts:25,reports:10,hot:true,feats:['25 tracked prompts','All 5 AI engines','3 competitors tracked','10 reports / month','Daily crawls','Priority support']},
+  {id:'scale',name:'Scale',monthly:199,yearly:1990,prompts:100,reports:999,feats:['100 tracked prompts','All 5 AI engines','10 competitors tracked','Unlimited reports','Multiple workspaces','API access']}
+];
+function seedPrompts(){return [
+  {text:'best waterproof hiking boots for wide feet',cat:'Product',res:{chatgpt:1,perplexity:2,gemini:1,aio:2}},
+  {text:'best outdoor gear brands for winter camping',cat:'Comparison',res:{chatgpt:2,perplexity:1,gemini:3,aio:1}},
+  {text:'what to pack for a 3-day mountain trek',cat:'Advice',res:{chatgpt:0,perplexity:3,gemini:0,aio:4}},
+  {text:'most durable backpacks under $150',cat:'Product',res:{chatgpt:3,perplexity:2,gemini:2,aio:0}},
+  {text:'Bluepeak vs TrailForge tents — which is better?',cat:'Brand',res:{chatgpt:1,perplexity:1,gemini:2,aio:1}},
+  {text:'best gifts for hikers in 2026',cat:'Advice',res:{chatgpt:4,perplexity:0,gemini:3,aio:2}},
+  {text:'lightweight camping gear for beginners',cat:'Product',res:{chatgpt:2,perplexity:4,gemini:0,aio:3}},
+  {text:'best rain jackets for Pacific Northwest trails',cat:'Product',res:{chatgpt:0,perplexity:2,gemini:4,aio:0}},
+  {text:'how to choose a sleeping bag temperature rating',cat:'Advice',res:{chatgpt:5,perplexity:3,gemini:2,aio:5}},
+  {text:'top-rated hiking shoes for rocky terrain',cat:'Product',res:{chatgpt:3,perplexity:0,gemini:1,aio:2}}
+];}
+function freshState(){return {
+  user:{name:'Alex Morgan',email:'alex@bluepeakgear.com'},
+  brand:{name:'Bluepeak Outdoor Gear',domain:'bluepeakgear.com',industry:'Outdoor & Sporting Goods'},
+  plan:'growth',prompts:seedPrompts(),reports:[],reportsUsed:1,invSeq:32,
+  invoices:[
+    {no:'INV-2026-031',date:'1 Nov 2026',plan:'Growth (monthly)',amount:79},
+    {no:'INV-2026-014',date:'1 Oct 2026',plan:'Growth (monthly)',amount:79}
+  ]};}
+var S=freshState();
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(d){return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+function plan(){for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===S.plan)return PLANS[i];return PLANS[1];}
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+
+/* ================= scoring (single source of truth) ================= */
+function posScore(p){return p>0?(POS_SCORE[p]||20):0;}
+function compPos(ci,pi,ei){var c=COMPETITORS[ci];var x=Math.sin(ci*127.1+pi*311.7+ei*74.7)*43758.5453;var r=x-Math.floor(x);if(r<c.threshold)return 0;return 1+(Math.floor(r*5)%5);}
+function brandEngineScore(eid){var s=0;S.prompts.forEach(function(p){s+=posScore(p.res[eid]);});return Math.round(s/S.prompts.length);}
+function compEngineScore(ci,eid){var s=0;for(var pi=0;pi<S.prompts.length;pi++)s+=posScore(compPos(ci,pi,ENGINES.findIndex(function(e){return e.id===eid;})));return Math.round(s/S.prompts.length);}
+function overallFrom(fn){var t=0;ENGINES.forEach(function(e){t+=fn(e.id);});return Math.round(t/ENGINES.length);}
+function brandOverall(){return overallFrom(brandEngineScore);}
+function compOverall(ci){return overallFrom(function(eid){return compEngineScore(ci,eid);});}
+function brandMentions(){var n=0;S.prompts.forEach(function(p){ENGINES.forEach(function(e){if(p.res[e.id]>0)n++;});});return n;}
+function compMentions(ci){var n=0;for(var pi=0;pi<S.prompts.length;pi++)for(var ei=0;ei<4;ei++)if(compPos(ci,pi,ei)>0)n++;return n;}
+function sovList(){var rows=[{name:S.brand.name,m:brandMentions(),you:true}];COMPETITORS.forEach(function(c,ci){rows.push({name:c.name,m:compMentions(ci),you:false});});var tot=rows.reduce(function(a,r){return a+r.m;},0);rows.forEach(function(r){r.sov=tot?Math.round(r.m/tot*1000)/10:0;});rows.sort(function(a,b){return b.sov-a.sov;});return rows;}
+function brandSov(){var l=sovList();for(var i=0;i<l.length;i++)if(l[i].you)return l[i].sov;return 0;}
+function promptScore(p){var s=0;ENGINES.forEach(function(e){s+=posScore(p.res[e.id]);});return Math.round(s/4);}
+function promptMentions(p){var n=0;ENGINES.forEach(function(e){if(p.res[e.id]>0)n++;});return n;}
+function trendSeries(){var base=brandOverall(),out=[];for(var d=0;d<30;d++){var v=base-(29-d)*0.32+Math.sin(d*0.7)*2.2+(((d*13)%5)-2)*0.6;v=Math.max(5,Math.min(98,v));out.push(Math.round(v*10)/10);}out[29]=base;return out;}
+
+/* ================= views ================= */
+function showView(v){document.querySelectorAll('.view').forEach(function(el){el.classList.remove('on');});$('view-'+v).classList.add('on');window.scrollTo(0,0);}
+function showPage(pg){document.querySelectorAll('.page').forEach(function(el){el.classList.remove('on');});$('page-'+pg).classList.add('on');document.querySelectorAll('#snav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-page')===pg);});window.scrollTo(0,0);}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(ev){ev.preventDefault();var g=b.getAttribute('data-go');if(g==='app'){enterApp();}else{showView(g);}});});
+document.querySelectorAll('#snav button').forEach(function(b){b.addEventListener('click',function(){showPage(b.getAttribute('data-page'));});});
+function enterApp(){showView('app');showPage('overview');renderApp();}
+$('logoutBtn').addEventListener('click',function(){showView('landing');toast('Logged out. See you soon.');});
+
+/* ================= auth ================= */
+var authMode='login';
+function setAuthMode(m){authMode=m;$('nameGroup').style.display=(m==='signup')?'block':'none';$('authTitle').textContent=(m==='signup')?'Create your account':'Welcome back';$('authSub').textContent=(m==='signup')?'Start tracking your AI visibility today.':'Log in to your visibility dashboard.';$('authBtn').textContent=(m==='signup')?'Create account':'Log in';$('authAlt').innerHTML=(m==='signup')?'Already have an account? <a href="#" id="authSwitch">Log in</a>':'New to Visora? <a href="#" id="authSwitch">Create an account</a>';wireSwitch();}
+function wireSwitch(){var s=$('authSwitch');if(s)s.addEventListener('click',function(ev){ev.preventDefault();setAuthMode(authMode==='login'?'signup':'login');});}
+wireSwitch();
+$('authForm').addEventListener('submit',function(ev){ev.preventDefault();var em=$('aEmail').value.trim(),pw=$('aPass').value,err=$('authErr');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent='Please enter a valid email address.';err.style.display='block';return;}
+  if(pw.length<4){err.textContent='Password must be at least 4 characters (this is a demo — anything works).';err.style.display='block';return;}
+  err.style.display='none';
+  if(authMode==='signup'){var nm=$('aName').value.trim();S.user={name:nm||em.split('@')[0],email:em};}
+  else{S.user={name:S.user.email===em?S.user.name:(em.split('@')[0].replace(/^\w/,function(c){return c.toUpperCase();})),email:em};}
+  enterApp();toast('Welcome, '+S.user.name.split(' ')[0]+' — demo data loaded.');});
+$('demoBtn').addEventListener('click',function(){S.user={name:'Alex Morgan',email:'alex@bluepeakgear.com'};enterApp();toast('Logged in with the demo account.');});
+
+/* ================= plan cards ================= */
+var landPeriod='monthly';
+function checkSvg(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e9f6e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';}
+function planCard(p,context){
+  var price=(context==='landing'&&landPeriod==='yearly')?p.yearly:p.monthly;
+  var per=(context==='landing'&&landPeriod==='yearly')?'per year':'per month';
+  var isCur=(context==='billing'&&S.plan===p.id);
+  var btn;
+  if(context==='landing'){btn='<button class="btn '+(p.hot?'btn-vio':'btn-ghost')+'" data-go="auth">Start with '+p.name+'</button>';}
+  else if(isCur){btn='<button class="btn btn-ghost" disabled>Current plan</button>';}
+  else{var up=PLANS.indexOf(p)>PLANS.indexOf(plan());btn='<button class="btn '+(up?'btn-vio':'btn-ghost')+'" data-changeplan="'+p.id+'">'+(up?'Upgrade to '+p.name:'Switch to '+p.name)+'</button>';}
+  return '<article class="plan'+(p.hot?' hot':'')+'">'+(p.hot?'<span class="tag">Most popular</span>':'')+'<h3>'+p.name+'</h3><div class="amt">$'+price+' <span>'+per+'</span></div><p class="per">'+(context==='landing'&&landPeriod==='yearly'?'Billed yearly — 2 months free':'Billed monthly, cancel any time')+'</p><ul>'+p.feats.map(function(f){return '<li>'+checkSvg()+'<span>'+f+'</span></li>';}).join('')+'</ul>'+btn+'</article>';
+}
+function renderLandingPlans(){$('priceGrid').innerHTML=PLANS.map(function(p){return planCard(p,'landing');}).join('');
+  document.querySelectorAll('#priceGrid [data-go]').forEach(function(b){b.addEventListener('click',function(){showView('auth');});});}
+document.querySelectorAll('#billToggle button').forEach(function(b){b.addEventListener('click',function(){landPeriod=b.getAttribute('data-period');document.querySelectorAll('#billToggle button').forEach(function(x){x.classList.toggle('on',x===b);});renderLandingPlans();});});
+
+/* ================= rendering: preview + overview ================= */
+function engBars(el,scoreFn){el.innerHTML=ENGINES.map(function(e){var s=scoreFn(e.id);return '<div class="eng-row"><span class="eng-ic" style="background:'+e.color+'">'+e.letter+'</span><span style="width:110px;font-weight:600;font-size:14px">'+e.name+'</span><span class="bar"><i style="width:'+s+'%"></i></span><b style="width:36px;text-align:right">'+s+'</b></div>';}).join('');}
+function renderPreview(){var o=brandOverall();$('pvScore').textContent=o;$('pvDelta').textContent='▲ 6 pts vs last month';$('pvMentions').textContent=brandMentions()+' / '+(S.prompts.length*4);$('pvSov').textContent=brandSov()+'%';engBars($('pvEngines'),brandEngineScore);}
+function trendSvg(){var data=trendSeries(),W=640,H=180,pad=8;var min=Math.min.apply(null,data),max=Math.max.apply(null,data);min=Math.floor(min-4);max=Math.ceil(max+4);
+  function X(i){return pad+i*(W-2*pad)/29;} function Y(v){return H-18-((v-min)/(max-min))*(H-40);}
+  var line=data.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);}).join(' ');
+  var area=line+' L'+X(29)+' '+(H-6)+' L'+X(0)+' '+(H-6)+' Z';
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Visibility trend chart"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d28d9" stop-opacity=".28"/><stop offset="1" stop-color="#6d28d9" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#tg)"/><path d="'+line+'" fill="none" stroke="#6d28d9" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+X(29)+'" cy="'+Y(data[29])+'" r="4.5" fill="#6d28d9" stroke="#fff" stroke-width="2"/><text x="'+pad+'" y="14" font-size="12" fill="#8a90a8">High '+max+'</text><text x="'+(W-pad)+'" y="14" font-size="12" fill="#8a90a8" text-anchor="end">Today '+data[29]+'</text><text x="'+pad+'" y="'+(H-0)+'" font-size="11" fill="#8a90a8">30 days ago</text></svg>';}
+function renderOverview(){
+  $('ovBrand').textContent=S.brand.name;
+  var o=brandOverall();$('kScore').textContent=o;$('kScoreDelta').innerHTML='<span style="color:var(--green)">▲ 6 pts vs last month</span>';
+  $('kMentions').textContent=brandMentions();$('kMentionsSub').textContent='of '+(S.prompts.length*4)+' prompt × engine checks';
+  $('kSov').textContent=brandSov()+'%';$('kPrompts').textContent=S.prompts.length;$('kPromptsSub').textContent='of '+plan().prompts+' on the '+plan().name+' plan';
+  $('trendChart').innerHTML=trendSvg();engBars($('engList'),brandEngineScore);
+  var sorted=S.prompts.slice().sort(function(a,b){return promptScore(b)-promptScore(a);}).slice(0,5);
+  $('topPrompts').innerHTML=sorted.map(function(p){var pos=[];ENGINES.forEach(function(e){if(p.res[e.id]>0)pos.push(p.res[e.id]);});var avg=pos.length?(pos.reduce(function(a,b){return a+b;},0)/pos.length).toFixed(1):'—';var sc=promptScore(p);return '<tr><td style="font-weight:600">'+p.text+'</td><td>'+p.cat+'</td><td>'+promptMentions(p)+' / 4</td><td>'+avg+'</td><td><span class="pill '+(sc>=60?'g':sc>=35?'a':'r')+'">'+sc+'</span></td></tr>';}).join('');
+}
+
+/* ================= prompts ================= */
+function posPill(v){if(v===0)return '<span class="pill" style="background:#eef0f7;color:var(--faint)">—</span>';return '<span class="pill '+(v<=2?'g':v<=4?'a':'r')+'">#'+v+'</span>';}
+function renderPrompts(){
+  $('promptUsage').textContent='Tracking '+S.prompts.length+' of '+plan().prompts+' prompts on the '+plan().name+' plan · updated daily';
+  $('promptTable').innerHTML=S.prompts.map(function(p,i){return '<tr><td style="font-weight:600;max-width:300px">'+p.text+'</td><td>'+p.cat+'</td>'+ENGINES.map(function(e){return '<td>'+posPill(p.res[e.id])+'</td>';}).join('')+'<td><b>'+promptScore(p)+'</b></td><td><button class="btn btn-ghost btn-sm" data-del="'+i+'" title="Stop tracking">✕</button></td></tr>';}).join('');
+  document.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){var i=parseInt(b.getAttribute('data-del'),10);if(S.prompts.length<=1){toast('Keep at least one prompt tracked.');return;}var gone=S.prompts.splice(i,1)[0];renderAll();toast('Stopped tracking: '+gone.text);});});
+}
+$('npForm').addEventListener('submit',function(ev){ev.preventDefault();var t=$('npText').value.trim(),err=$('npErr');
+  if(t.length<8){err.textContent='Please enter a full question or phrase (at least 8 characters).';err.style.display='block';return;}
+  if(S.prompts.length>=plan().prompts){err.textContent='Your '+plan().name+' plan tracks up to '+plan().prompts+' prompts. Upgrade in Billing to add more.';err.style.display='block';return;}
+  err.style.display='none';
+  var res={};ENGINES.forEach(function(e,ei){var x=Math.sin(t.length*97.3+ei*131.7)*43758.5453;var r=x-Math.floor(x);res[e.id]=r<0.35?0:1+(Math.floor(r*5)%5);});
+  S.prompts.push({text:t,cat:$('npCategory').value,res:res});$('npText').value='';renderAll();toast('Prompt added — first results are in.');});
+
+/* ================= competitors ================= */
+function renderCompetitors(){
+  var rows=[{name:S.brand.name,you:true,fn:brandEngineScore,ov:brandOverall()}];
+  COMPETITORS.forEach(function(c,ci){rows.push({name:c.name,you:false,fn:function(eid){return compEngineScore(ci,eid);},ov:compOverall(ci)});});
+  var sov=sovList();
+  function sovOf(name){for(var i=0;i<sov.length;i++)if(sov[i].name===name)return sov[i].sov;return 0;}
+  rows.sort(function(a,b){return b.ov-a.ov;});
+  $('compTable').innerHTML=rows.map(function(r){return '<tr'+(r.you?' style="background:var(--vio-soft)"':'')+'><td style="font-weight:700">'+r.name+(r.you?' <span class="pill v">You</span>':'')+'</td>'+ENGINES.map(function(e){return '<td>'+r.fn(e.id)+'</td>';}).join('')+'<td><b>'+r.ov+'</b></td><td><div style="display:flex;align-items:center;gap:10px"><span class="bar"><i style="width:'+sovOf(r.name)+'%"></i></span><b>'+sovOf(r.name)+'%</b></div></td></tr>';}).join('');
+  var gaps=[];
+  S.prompts.forEach(function(p,pi){var brandEng=ENGINES.filter(function(e){return p.res[e.id]>0;}).length;if(brandEng>=3)return;
+    COMPETITORS.forEach(function(c,ci){var ce=0;ENGINES.forEach(function(e,ei){if(compPos(ci,pi,ei)>0)ce++;});if(ce>=3)gaps.push({text:p.text,who:c.name,engines:ce});});});
+  gaps=gaps.slice(0,6);
+  $('compGaps').innerHTML=gaps.length?gaps.map(function(g){return '<tr><td style="font-weight:600">'+g.text+'</td><td>'+g.who+'</td><td>'+g.engines+' / 4 engines</td></tr>';}).join(''):'<tr><td colspan="3" style="color:var(--muted)">No major gaps — your brand appears wherever competitors do. Nice.</td></tr>';
+}
+
+/* ================= reports ================= */
+function makeReport(){var sorted=S.prompts.slice().sort(function(a,b){return promptScore(b)-promptScore(a);});return {date:fmtDate(new Date()),score:brandOverall(),mentions:brandMentions(),cells:S.prompts.length*4,sov:brandSov(),top:sorted[0].text,topScore:promptScore(sorted[0])};}
+function renderReports(){
+  $('reportList').innerHTML=S.reports.length?S.reports.map(function(r,i){return '<div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><span class="eng-ic" style="background:var(--vio);width:46px;height:46px;border-radius:13px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><span style="flex:1;min-width:200px"><b>'+S.brand.name+' — AI Visibility Report</b><br><span style="color:var(--muted);font-size:13.5px">Generated '+r.date+' · Last 30 days · Score '+r.score+' · Share of voice '+r.sov+'%</span></span><button class="btn btn-ghost btn-sm" data-viewrep="'+i+'">View report</button></div>';}).join(''):'<div class="card" style="text-align:center;color:var(--muted);padding:40px">No reports yet. Generate your first one — it takes one click.</div>';
+  document.querySelectorAll('[data-viewrep]').forEach(function(b){b.addEventListener('click',function(){openReport(parseInt(b.getAttribute('data-viewrep'),10));});});
+}
+function openReport(i){var r=S.reports[i];if(!r)return;$('rpTitle').textContent=S.brand.name+' — AI Visibility Report';$('rpSub').textContent='Generated '+r.date+' · Period: last 30 days · Data: sample (demo)';
+  $('rpBody').innerHTML='<div class="kpis" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:6px"><div class="kpi"><div class="k">Visibility score</div><div class="v">'+r.score+'</div></div><div class="kpi"><div class="k">Mentions</div><div class="v">'+r.mentions+'<span style="font-size:16px;color:var(--muted)"> / '+r.cells+'</span></div></div><div class="kpi"><div class="k">Share of voice</div><div class="v">'+r.sov+'%</div></div></div><p style="font-size:15px;color:var(--muted)"><b style="color:var(--ink)">Strongest prompt:</b> “'+r.top+'” (score '+r.topScore+').</p><p style="font-size:15px;color:var(--muted);margin-top:8px"><b style="color:var(--ink)">What this means:</b> across '+ (r.cells/4) +' tracked prompts and 4 AI engines, '+S.brand.name+' earned a visibility score of '+r.score+'. The full prompt-by-prompt breakdown, competitor gaps and trend are in the dashboard.</p>';
+  $('rpModal').classList.add('open');}
+$('rpClose').addEventListener('click',function(){$('rpModal').classList.remove('open');});
+function genReport(){if(S.reportsUsed>plan().reports&&plan().reports!==999){toast('Report limit reached on the '+plan().name+' plan.');return;}S.reports.unshift(makeReport());S.reportsUsed++;renderAll();showPage('reports');toast('Report generated.');}
+$('genReportBtn').addEventListener('click',genReport);
+$('ovReportBtn').addEventListener('click',genReport);
+
+/* ================= billing ================= */
+var pendingPlan=null;
+function renderBilling(){
+  var p=plan();
+  $('curPlanLine').textContent=p.name+' — $'+p.monthly+' / month · renews 1 Dec 2026';
+  $('usePromptsTxt').textContent=S.prompts.length+' / '+p.prompts;$('usePromptsBar').style.width=Math.min(100,Math.round(S.prompts.length/p.prompts*100))+'%';
+  var rl=p.reports===999?'Unlimited':(S.reportsUsed+' / '+p.reports);$('useReportsTxt').textContent=rl;$('useReportsBar').style.width=(p.reports===999?100:Math.min(100,Math.round(S.reportsUsed/p.reports*100)))+'%';
+  $('billPlans').innerHTML=PLANS.map(function(x){return planCard(x,'billing');}).join('');
+  document.querySelectorAll('[data-changeplan]').forEach(function(b){b.addEventListener('click',function(){openCheckout(b.getAttribute('data-changeplan'));});});
+  $('invTable').innerHTML=S.invoices.map(function(inv){return '<tr><td style="font-weight:600">'+inv.no+'</td><td>'+inv.date+'</td><td>'+inv.plan+'</td><td>$'+inv.amount+'</td><td><span class="pill g">Paid</span></td></tr>';}).join('');
+}
+function openCheckout(pid){for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===pid)pendingPlan=PLANS[i];if(!pendingPlan)return;
+  $('ckTitle').textContent='Switch to '+pendingPlan.name;$('ckPlanName').textContent=pendingPlan.name+' plan (monthly)';$('ckPlanPrice').textContent='$'+pendingPlan.monthly;
+  $('ckFormWrap').style.display='block';$('ckDone').style.display='none';$('ckErr').style.display='none';$('ckModal').classList.add('open');}
+$('ckCancel').addEventListener('click',function(){$('ckModal').classList.remove('open');});
+$('ckClose').addEventListener('click',function(){$('ckModal').classList.remove('open');});
+$('ckForm').addEventListener('submit',function(ev){ev.preventDefault();var card=$('ckCard').value.replace(/\D/g,''),exp=$('ckExp').value.trim(),cvc=$('ckCvc').value.replace(/\D/g,''),err=$('ckErr');
+  if(card.length<12){err.textContent='Please enter a valid card number (demo: 4242 4242 4242 4242).';err.style.display='block';return;}
+  if(!/^\d{2}\s?\/\s?\d{2}$/.test(exp)){err.textContent='Expiry must look like 12 / 28.';err.style.display='block';return;}
+  if(cvc.length<3){err.textContent='Please enter the 3-digit CVC.';err.style.display='block';return;}
+  err.style.display='none';S.plan=pendingPlan.id;S.invSeq++;S.invoices.unshift({no:'INV-2026-0'+S.invSeq,date:fmtDate(new Date()),plan:pendingPlan.name+' (monthly)',amount:pendingPlan.monthly});
+  $('ckFormWrap').style.display='none';$('ckDone').style.display='block';$('ckDoneTxt').textContent='You are now on the '+pendingPlan.name+' plan — $'+pendingPlan.monthly+' / month. A receipt was added to your invoices.';
+  renderAll();});
+
+/* ================= settings ================= */
+function renderSettings(){$('setBrand').value=S.brand.name;$('setDomain').value=S.brand.domain;$('setIndustry').value=S.brand.industry;
+  $('sbBrand').textContent=S.brand.name;$('sbDomain').textContent=S.brand.domain;
+  $('sbUserName').textContent=S.user.name;$('sbUserMail').textContent=S.user.email;$('sbAvatar').textContent=S.user.name.charAt(0).toUpperCase();$('tmName').textContent=S.user.name;}
+$('brandForm').addEventListener('submit',function(ev){ev.preventDefault();var n=$('setBrand').value.trim(),d=$('setDomain').value.trim();if(n.length<2||d.length<3){toast('Please enter a brand name and website.');return;}S.brand.name=n;S.brand.domain=d;S.brand.industry=$('setIndustry').value;renderAll();toast('Brand profile saved.');});
+$('resetBtn').addEventListener('click',function(){S=freshState();seedReport();renderAll();showPage('overview');toast('Demo data reset to the original sample.');});
+
+/* ================= misc ================= */
+document.querySelectorAll('.faq button').forEach(function(btn){btn.addEventListener('click',function(){btn.parentElement.classList.toggle('open');});});
+function renderApp(){renderSettings();renderOverview();renderPrompts();renderCompetitors();renderReports();renderBilling();}
+function renderAll(){renderPreview();renderApp();}
+function seedReport(){if(!S.reports.length){var r=makeReport();r.date='28 Oct 2026';S.reports.push(r);}}
+seedReport();renderLandingPlans();renderAll();
+})();
+</script>
+</body>
+</html>
